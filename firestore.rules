@@ -1,0 +1,32 @@
+// firestore.rules
+// Firebase Console → Firestore → Rules bölümüne yapıştırın
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users - herkes okuyabilir, sadece kendi profilini güncelleyebilir
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Places - herkes okuyabilir, giriş yapan ekleyebilir
+    match /places/{placeId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null; // beğeni güncellemeleri için
+      allow delete: if request.auth != null
+        && request.auth.uid == resource.data.createdBy;
+    }
+
+    // Reviews - herkes okuyabilir, giriş yapan ekleyebilir
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null
+        && request.auth.uid == resource.data.userId;
+    }
+  }
+}
